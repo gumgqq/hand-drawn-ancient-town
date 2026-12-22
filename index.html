@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#e9dfc5" />
+    <meta name="author" content="gumgqq" />
+    <meta name="copyright" content="© 2026 gumgqq" />
+    <link rel="license" href="./LICENSE" />
+    <link rel="icon" type="image/png" sizes="64x64" href="./assets/town-icon.png" />
+    <title>手绘古代小城</title>
+    <link rel="stylesheet" href="./town.css" />
+    <link rel="preload" href="./assets/opening-hills.webp" as="image" media="(prefers-reduced-motion: no-preference)" />
+  </head>
+  <body>
+    <main id="world">
+      <div class="mountains" aria-hidden="true"></div>
+      <canvas id="model" aria-label="手绘古代小城，立体营造沙盘"></canvas>
+      <div id="paper"></div>
+    </main>
+    <div id="ui" hidden>
+      <header aria-label="城中概况">
+        <div class="cityHeading">
+          <button id="place" title="营造河山 · G"><strong id="biome"></strong></button>
+          <button id="rename" title="修改当前城名" aria-label="修改城名">改名</button>
+          <button id="book" title="查看风物志" aria-label="风物志" aria-describedby="progress">
+            <span data-icon="book"></span><span class="bookLabel">风物志</span><small id="progress"></small>
+          </button>
+        </div>
+        <div id="stats">
+          <button id="citizens" title="市井人物 · P"><span>居民</span><b id="pop"></b></button>
+          <span class="houseStat"><span>屋舍</span><b id="homes"></b></span>
+          <button id="parcels" title="选择地貌与历史名城 · G"><span>空地</span><b id="vacant"></b>格</button>
+        </div>
+      </header>
+      <nav id="lifeBar" aria-label="城中百态">
+        <button id="lifeOpen" title="街坊与繁荣 · L"><b>城中百态</b><span id="lifeRank"></span></button>
+        <button id="lifeClock" title="百姓与作息"></button>
+        <button id="lifeFestival" title="岁时节庆"></button>
+      </nav>
+      <section id="almanac" aria-label="季节、天气与时辰">
+        <div id="skyBar">
+          <button id="climateToggle" aria-controls="climatePanel" aria-expanded="false"></button>
+          <button id="weatherToggle" aria-controls="climatePanel" aria-expanded="false"></button>
+          <button id="sun" aria-controls="climatePanel" aria-expanded="false"></button>
+        </div>
+        <div id="climatePanel" hidden></div>
+      </section>
+      <nav id="actions" aria-label="营造与游览">
+        <button id="generate" data-icon="dice" aria-label="选择地貌与历史名城" aria-keyshortcuts="G"></button>
+        <button id="tour" data-icon="tour" aria-label="飞览小城" aria-keyshortcuts="V"></button>
+        <button id="sound" data-icon="mute" aria-label="开启乐声" aria-keyshortcuts="M" aria-pressed="false"></button>
+        <button id="hide" data-icon="hide" aria-label="隐藏界面" aria-keyshortcuts="H"></button>
+        <button id="menu" data-icon="menu" aria-label="设置"></button>
+      </nav>
+      <div id="zoom" class="strip">
+        <button id="plus" data-icon="plus" title="放大" aria-label="放大"></button>
+        <button id="minus" data-icon="minus" title="缩小" aria-label="缩小"></button>
+        <button id="reset" data-icon="focus" title="回到全景 · R" aria-label="回到全景"></button>
+      </div>
+      <div id="tools">
+        <div id="options" role="group" aria-label="细选物件" hidden></div>
+        <div id="choices" role="group" aria-label="外观" hidden></div>
+        <div id="earthPanel" role="group" aria-label="修改地形" hidden>
+          <div id="earthBrushes"></div>
+          <div class="earthActions">
+            <button id="earthWidth" title="切换一格、三格或五格笔宽">笔宽 1 格</button>
+            <button id="earth-undo" title="撤销地形修改" aria-label="撤销地形修改"></button>
+            <button id="earth-redo" title="重做地形修改" aria-label="重做地形修改"></button>
+            <button id="earthDone">完成</button>
+          </div>
+        </div>
+        <div id="workbench">
+          <div id="tray" role="group" aria-label="营造工具"></div>
+          <div id="editTools" role="group" aria-label="编辑工具">
+            <button id="sculpt" data-caption="地形" title="修改地形 · D" aria-label="修改地形" aria-controls="earthPanel" aria-expanded="false"></button>
+            <button
+              id="paint"
+              data-caption="连建"
+              data-icon="grid"
+              aria-label="连建"
+              title="拖动连建 · B"
+              aria-pressed="false"
+            ></button>
+            <button
+              id="restyle"
+              data-caption="换样"
+              data-icon="restyle"
+              title="原地换样 · F"
+              aria-label="原地换样"
+              aria-pressed="false"
+            ></button>
+            <button
+              id="erase"
+              data-caption="移除"
+              data-icon="erase"
+              aria-label="移除"
+              title="移除 · E"
+              aria-pressed="false"
+            ></button>
+          </div>
+        </div>
+      </div>
+      <button id="encounter" title="前往观赏 · J" hidden>
+        <span>奇遇</span><strong aria-live="polite"></strong><small>前往</small>
+      </button>
+      <div id="hover" hidden></div>
+    </div>
+    <div id="notice" role="status" hidden></div>
+    <button id="show" data-icon="eye" title="显示界面 · H" aria-label="显示界面" hidden></button>
+    <button id="land" hidden><span data-icon="close"></span>结束飞览</button>
+    <div id="walkNote" hidden></div>
+    <dialog id="panel">
+      <button id="close" data-icon="close" aria-label="关闭"></button>
+      <div id="content"></div>
+    </dialog>
+    <div id="loading">
+      <canvas id="journey" aria-hidden="true"></canvas>
+      <h1 aria-label="手绘古代小城"><span>手</span><span>绘</span><span>古</span><span>代</span><span>小</span><span>城</span></h1>
+      <small role="status">正在营造小城</small>
+      <button type="button" id="skipIntro" hidden aria-label="跳过开场动画">
+        跳过
+        <svg width="19" height="16" viewBox="0 0 19 16" fill="none" stroke="currentColor" aria-hidden="true">
+          <path d="M1 8.5Q10 8 17 8.5L11 3M17 8.5L11 14" />
+        </svg>
+      </button>
+    </div>
+    <script src="./town.js"></script>
+  </body>
+</html>

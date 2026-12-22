@@ -1,0 +1,21 @@
+{
+  "name": "bianhe-town",
+  "version": "1.0.0",
+  "author": "gumgqq",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --loader:=text --target=es2020 --minify --outfile=town.js",
+    "check:traffic": "node scripts/check-traffic.js",
+    "check:towns": "node scripts/check-towns.js",
+    "test": "node --test tests/*.test.js",
+    "check:input": "node scripts/check-input.cjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10"
+  }
+}
